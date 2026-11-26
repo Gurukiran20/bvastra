@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Bvastra's curated collection of traditional Indian jewellery.">
+  <title>Jewellers — BVASTRA</title>
+  <style>
+    @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2')}
+    @font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3umX5slCNuHLi8bLeY9MK7whWMhyjypVO7abI26QOD_s06KnTOig.woff2) format('woff2')}
+
+    :root {
+      color-scheme: dark;
+      --bg: #310a15;
+      --surface: #3e0e1b;
+      --ink: #f7eddc;
+      --muted: #c7a88e;
+      --gold: #d9b36c;
+      --gold-light: #f0dca8;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 50% 0%, #4c1122 0%, var(--bg) 62%);
+      color: var(--ink);
+      font-family: Inter, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.dialog-open { overflow: hidden; }
+    button, a { font: inherit; color: inherit; }
+
+    .collection {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      padding: clamp(32px, 5vw, 56px) clamp(20px, 5vw, 48px) 90px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 28px;
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color .2s ease, transform .2s ease;
+    }
+    .back-link:hover {
+      color: var(--gold-light);
+      transform: translateX(-3px);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 26px;
+    }
+    .product-card {
+      appearance: none;
+      display: block;
+      width: 100%;
+      padding: 0;
+      text-align: left;
+      border: 1px solid rgba(240, 220, 168, .13);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(69, 18, 33, .52);
+      cursor: pointer;
+      transform: translateY(0);
+      transition: transform .4s cubic-bezier(.2, .8, .2, 1), border-color .35s ease, box-shadow .35s ease;
+      animation: card-in .72s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .product-card:nth-child(2) { animation-delay: .08s; }
+    .product-card:nth-child(3) { animation-delay: .16s; }
+    .product-card:nth-child(4) { animation-delay: .24s; }
+    .product-card:nth-child(5) { animation-delay: .32s; }
+    .product-card:hover,
+    .product-card:focus-visible {
+      transform: translateY(-7px);
+      border-color: rgba(240, 220, 168, .48);
+      box-shadow: 0 18px 40px rgba(13, 2, 7, .35), 0 0 24px rgba(217, 179, 108, .08);
+      outline: none;
+    }
+    .card-image {
+      position: relative;
+      display: block;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: linear-gradient(145deg, #4a2021, #e9dbc6);
+    }
+    .card-image:after {
+      position: absolute;
+      inset: 40% 0 0;
+      content: "";
+      background: linear-gradient(transparent, rgba(24, 5, 11, .2));
+      pointer-events: none;
+    }
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: transform .8s cubic-bezier(.2, .8, .2, 1), filter .5s ease;
+    }
+    .product-card:hover .card-image img,
+    .product-card:focus-visible .card-image img {
+      transform: scale(1.055);
+      filter: saturate(1.06);
+    }
+    .view-mark {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255, 248, 232, .55);
+      border-radius: 50%;
+      background: rgba(43, 9, 19, .5);
+      color: #fff7e6;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .3s ease, transform .3s ease;
+    }
+    .product-card:hover .view-mark,
+    .product-card:focus-visible .view-mark {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .card-copy {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 17px 18px 18px;
+    }
+    .card-copy .product-name {
+      display: block;
+      margin: 0;
+      color: #f8efdf;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 23px;
+      font-weight: 500;
+    }
+    .card-copy p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .card-index {
+      flex: none;
+      color: rgba(240, 220, 168, .66);
+      font-size: 11px;
+      letter-spacing: .12em;
+    }
+    .footer-note {
+      margin-top: 42px;
+      text-align: center;
+      color: rgba(199, 168, 142, .76);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: clamp(14px, 4vw, 48px);
+      background: rgba(19, 3, 9, .78);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .3s ease, visibility .3s;
+    }
+    .lightbox.is-open { opacity: 1; visibility: visible; }
+    .detail-panel {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(270px, .85fr);
+      width: min(1040px, 100%);
+      max-height: min(780px, 90vh);
+      overflow: hidden;
+      border: 1px solid rgba(240, 220, 168, .25);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #451221, #2c0812);
+      box-shadow: 0 32px 100px rgba(0, 0, 0, .58);
+      transform: scale(.88) translateY(28px);
+      opacity: 0;
+      transition: transform .6s cubic-bezier(.18, .9, .25, 1), opacity .4s ease;
+    }
+    .lightbox.is-open .detail-panel {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+    .detail-visual {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 360px;
+      overflow: hidden;
+      background: #241015;
+    }
+    .detail-visual:before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background: radial-gradient(ellipse at 50% 40%, rgba(217, 179, 108, .13), transparent 65%);
+    }
+    .detail-visual img {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-height: min(78vh, 730px);
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(1.14) rotate(-1deg);
+      transition: transform .85s cubic-bezier(.16, 1, .3, 1), opacity .4s ease;
+    }
+    .lightbox.is-open .detail-visual img {
+      opacity: 1;
+      transform: scale(1) rotate(0);
+    }
+    .detail-copy {
+      align-self: center;
+      padding: clamp(28px, 5vw, 64px);
+      transform: translateY(16px);
+      opacity: 0;
+      transition: transform .55s .12s cubic-bezier(.2, .8, .2, 1), opacity .45s .12s ease;
+    }
+    .lightbox.is-open .detail-copy {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .detail-count {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .2em;
+    }
+    .detail-copy h2 {
+      margin: 18px 0 12px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(34px, 4vw, 54px);
+      font-weight: 500;
+      line-height: 1.02;
+    }
+    .detail-copy p {
+      margin: 0;
+      color: #d0bca5;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .detail-rule {
+      width: 48px;
+      height: 1px;
+      margin: 26px 0;
+      background: var(--gold);
+    }
+    .detail-hint {
+      color: #c7a88e;
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .close-button,
+    .step-button {
+      position: absolute;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(247, 237, 220, .35);
+      border-radius: 50%;
+      background: rgba(36, 8, 16, .68);
+      color: #fff7e6;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .close-button:hover,
+    .step-button:hover {
+      border-color: var(--gold-light);
+      background: rgba(92, 15, 31, .88);
+      transform: scale(1.06);
+    }
+    .close-button {
+      top: 16px;
+      right: 16px;
+      width: 42px;
+      height: 42px;
+      font-size: 23px;
+    }
+    .step-button {
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+      transform: translateY(-50%);
+    }
+    .step-button:hover { transform: translateY(-50%) scale(1.06); }
+    .step-button.previous { left: 16px; }
+    .step-button.next { right: 16px; }
+
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 800px) {
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .card-copy { padding: 13px; }
+      .card-copy .product-name { font-size: 19px; }
+      .card-copy p { font-size: 9px; }
+      .card-index { font-size: 9px; }
+    }
+
+    @media (max-width: 560px) {
+      .collection { padding: 24px 15px 64px; }
+      .product-grid { gap: 10px; }
+      .card-copy { align-items: flex-start; padding: 11px 10px; }
+      .card-copy .product-name { font-size: 17px; }
+      .card-copy p { font-size: 8px; letter-spacing: .08em; }
+      .card-index { padding-top: 4px; }
+      .lightbox { padding: 12px; }
+      .detail-panel {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) auto;
+        max-height: 92vh;
+        overflow-y: auto;
+      }
+      .detail-visual { min-height: 0; height: min(54vh, 470px); }
+      .detail-visual img { max-height: 54vh; }
+      .detail-copy { padding: 22px 24px 26px; }
+      .detail-copy h2 { margin: 10px 0; font-size: 34px; }
+      .detail-copy p { font-size: 12px; }
+      .detail-rule { margin: 15px 0; }
+      .step-button { top: 30%; width: 38px; height: 38px; }
+      .step-button.previous { left: 10px; }
+      .step-button.next { right: 10px; }
+      .close-button { top: 10px; right: 10px; width: 38px; height: 38px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="collection">
+    <a class="back-link" href="index.html">&larr; Back to Home</a>
+
+    <section class="product-grid" aria-label="Jewellery collection">
+      <button class="product-card" type="button" data-product="0" aria-label="View Temple Coin Bridal Set">
+        <span class="card-image">
+          <img src="image1.png" alt="Traditional gold coin necklace and matching earrings on red silk" fetchpriority="high">
+          <span class="view-mark" aria-hidden="true">↗</span>
+        </span>
+        <span class="card-copy">
+          <span>
+            <span class="product-name">Temple Coin Bridal Set</span>
+            <p>Gold · Bridal collection</p>
+          </span>
+          <span class="card-index">01</span>
+        </span>
+      </button>
+
+      <button class="product-card" type="button" data-product="1" aria-label="View Heritage Coin Necklace">
+        <span class="card-image">
+          <img src="image2.png" alt="Antique gold coin necklace with matching jhumka earrings on maroon velvet" loading="lazy">
+          <span class="view-mark" aria-hidden="true">↗</span>
+        </span>
+        <span class="card-copy">
+          <span>
+            <span class="product-name">Heritage Coin Necklace</span>
+            <p>Antique gold · Heirloom</p>
+          </span>
+          <span class="card-index">02</span>
+        </span>
+      </button>
+
+      <button class="product-card" type="button" data-product="2" aria-label="View Ruby Bloom Necklace Set">
+        <span class="card-image">
+          <img src="image3.png" alt="Gold floral necklace with ruby-colored stones, pearls, and matching earrings" loading="lazy">
+          <span class="view-mark" aria-hidden="true">↗</span>
+        </span>
+        <span class="card-copy">
+          <span>
+            <span class="product-name">Ruby Bloom Necklace Set</span>
+            <p>Ruby accents · Occasion</p>
+          </span>
+          <span class="card-index">03</span>
+        </span>
+      </button>
+
+      <button class="product-card" type="button" data-product="3" aria-label="View Emerald Temple Necklace Set">
+        <span class="card-image">
+          <img src="image4.png" alt="Temple-style gold necklace with green stones and matching jhumka earrings" loading="lazy">
+          <span class="view-mark" aria-hidden="true">↗</span>
+        </span>
+        <span class="card-copy">
+          <span>
+            <span class="product-name">Emerald Temple Necklace</span>
+            <p>Emerald accents · Classic</p>
+          </span>
+          <span class="card-index">04</span>
+        </span>
+      </button>
+
+      <button class="product-card" type="button" data-product="4" aria-label="View Ruby Pearl Necklace Set">
+        <span class="card-image">
+          <img src="image5.png" alt="Gold necklace with magenta stones and pearl accents with matching earrings" loading="lazy">
+          <span class="view-mark" aria-hidden="true">↗</span>
+        </span>
+        <span class="card-copy">
+          <span>
+            <span class="product-name">Ruby Pearl Necklace Set</span>
+            <p>Pearl &amp; ruby · Celebration</p>
+          </span>
+          <span class="card-index">05</span>
+        </span>
+      </button>
+    </section>
+    <p class="footer-note">Select a piece to explore it up close</p>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="detail-visual">
+        <img id="detail-image" src="image1.png" alt="">
+      </div>
+      <div class="detail-copy">
+        <div class="detail-count" id="detail-count"></div>
+        <h2 id="detail-title"></h2>
+        <p id="detail-description"></p>
+        <div class="detail-rule"></div>
+        <div class="detail-hint">A closer look at the details</div>
+      </div>
+      <button class="close-button" id="close-button" type="button" aria-label="Close product details">&times;</button>
+      <button class="step-button previous" type="button" aria-label="Previous product">&lsaquo;</button>
+      <button class="step-button next" type="button" aria-label="Next product">&rsaquo;</button>
+    </section>
+  </div>
+
+  <script>
+    'use strict';
+    const products = [
+      { name: 'Temple Coin Bridal Set', image: 'image1.png', description: 'An ornate gold-toned coin necklace and matching earrings, styled on rich red silk for a festive bridal look.' },
+      { name: 'Heritage Coin Necklace', image: 'image2.png', description: 'A statement coin necklace with matching jhumka earrings, presented against deep maroon velvet.' },
+      { name: 'Ruby Bloom Necklace Set', image: 'image3.png', description: 'Delicate floral gold-toned detailing meets ruby-colored stones, pearl accents, and coordinating earrings.' },
+      { name: 'Emerald Temple Necklace', image: 'image4.png', description: 'A temple-inspired necklace with green stone accents, pearl details, and matching jhumka earrings.' },
+      { name: 'Ruby Pearl Necklace Set', image: 'image5.png', description: 'A graceful gold-toned necklace with magenta stone accents, pearl details, and matching earrings.' }
+    ];
+
+    const lightbox = document.getElementById('lightbox');
+    const detailImage = document.getElementById('detail-image');
+    const detailTitle = document.getElementById('detail-title');
+    const detailCount = document.getElementById('detail-count');
+    const detailDescription = document.getElementById('detail-description');
+    const cards = Array.from(document.querySelectorAll('.product-card'));
+    let activeProduct = 0;
+    let lastFocused = null;
+    let closeTimer;
+
+    function showProduct(index) {
+      activeProduct = (index + products.length) % products.length;
+      const product = products[activeProduct];
+      detailImage.src = product.image;
+      detailImage.alt = product.name;
+      detailTitle.textContent = product.name;
+      detailCount.textContent = 'PIECE ' + String(activeProduct + 1).padStart(2, '0') + ' / 05';
+      detailDescription.textContent = product.description;
+    }
+
+    function openProduct(index, trigger) {
+      window.clearTimeout(closeTimer);
+      lastFocused = trigger;
+      showProduct(index);
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('dialog-open');
+      document.getElementById('close-button').focus({ preventScroll: true });
+    }
+
+    function closeProduct() {
+      if (!lightbox.classList.contains('is-open')) return;
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('dialog-open');
+      closeTimer = window.setTimeout(() => {
+        if (lightbox.getAttribute('aria-hidden') === 'true' && lastFocused) {
+          lastFocused.focus({ preventScroll: true });
+        }
+      }, 320);
+    }
+
+    cards.forEach(card => card.addEventListener('click', () => openProduct(Number(card.dataset.product), card)));
+    document.getElementById('close-button').addEventListener('click', closeProduct);
+    document.querySelector('.step-button.previous').addEventListener('click', () => showProduct(activeProduct - 1));
+    document.querySelector('.step-button.next').addEventListener('click', () => showProduct(activeProduct + 1));
+    lightbox.addEventListener('click', event => { if (event.target === lightbox) closeProduct(); });
+    document.addEventListener('keydown', event => {
+      if (!lightbox.classList.contains('is-open')) return;
+      if (event.key === 'Escape') closeProduct();
+      if (event.key === 'ArrowLeft') showProduct(activeProduct - 1);
+      if (event.key === 'ArrowRight') showProduct(activeProduct + 1);
+    });
+  </script>
+</body>
+</html>
